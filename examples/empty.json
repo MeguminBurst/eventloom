@@ -1,0 +1,12 @@
+{
+  "format": "eventloom/v1",
+  "streams": [
+    {
+      "id": "b0",
+      "name": "主线",
+      "base": null,
+      "events": [],
+      "snapshots": []
+    }
+  ]
+}

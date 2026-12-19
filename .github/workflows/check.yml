@@ -1,0 +1,43 @@
+name: verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.14.0
+          cache: npm
+      - run: npm ci
+      - run: npm run verify
+      - run: npm run format:check
+
+  release:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release EventLoom v0.1.0')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Package verified revision
+        run: |
+          mkdir assets
+          git archive --format=zip --prefix=eventloom/ -o assets/EventLoom-v0.1.0.zip HEAD
+          cp dist/EventLoom.html assets/
+          
+          cd assets
+          sha256sum *.html *.zip > SHA256SUMS.txt
+      - name: Publish versioned binaries and source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.1.0 assets/* --target "$GITHUB_SHA" \
+            --title 'EventLoom v0.1.0 · 事件回放、快照与分支对比' \
+            --notes '下载单个 HTML 后可在本地浏览器离线打开。源码与预构建版本包含在 ZIP 文件中。'

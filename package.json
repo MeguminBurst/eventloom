@@ -1,0 +1,27 @@
+{
+  "name": "eventloom",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Offline event sourcing workbench with time travel, branching and optimistic concurrency.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.14.0"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node test/suite.ts",
+    "build": "npm run check && node scripts/build.mjs",
+    "test:browser": "node test/browser.mjs",
+    "fmt": "prettier --write src test scripts --ignore-unknown",
+    "format:check": "prettier --check src test scripts --ignore-unknown",
+    "verify": "npm run build && npm test && npm run test:browser"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.56.1",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,1149 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>EventLoom · 事件回放工作台</title>
+    <style>* {
+  box-sizing: border-box;
+}
+:root {
+  --paper: #f5f4f1;
+  --line: #e3e1de;
+  --ink: #27243b;
+  --purple: #6041b2;
+  --muted: #686776;
+  --green: #186651;
+  --orange: #aa4524;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    14px/1.55 'Segoe UI',
+    'Microsoft YaHei',
+    Arial,
+    sans-serif;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--line);
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: white;
+  min-width: 0;
+}
+button,
+select,
+input[type='range'] {
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  background: #f1ecff;
+  color: #5736a3;
+}
+button {
+  transition:
+    background 0.12s,
+    color 0.12s;
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #9067ef;
+  outline-offset: 2px;
+}
+small,
+code,
+.qty {
+  font-family: Consolas, 'Microsoft YaHei', monospace;
+}
+small {
+  letter-spacing: 0.65px;
+  color: var(--muted);
+  font-size: 12px;
+}
+[hidden] {
+  display: none !important;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+.line,
+.top,
+nav,
+.brand,
+.heading,
+.controls,
+.branch,
+.utils,
+.chartline,
+.scrub,
+footer,
+.picks,
+.picks > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.push {
+  flex: 1;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+.top,
+main {
+  margin: auto;
+  width: min(1260px, 94%);
+}
+.top {
+  height: 73px;
+  gap: 36px;
+}
+.brand {
+  font: 800 24px Arial;
+  letter-spacing: -1px;
+}
+nav {
+  align-self: stretch;
+  gap: 8px;
+}
+nav button,
+.utils button {
+  border: none;
+  border-radius: 0;
+  background: none;
+  font-size: 14px;
+  white-space: nowrap;
+}
+nav button {
+  align-self: stretch;
+  color: var(--muted);
+  position: relative;
+}
+nav [aria-pressed='true'] {
+  color: var(--purple);
+}
+nav [aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--purple);
+  border-radius: 3px 3px 0 0;
+}
+.utils {
+  gap: 3px;
+}
+.utils button {
+  border-radius: 8px;
+  font-weight: 500;
+}
+#export {
+  border: 1px solid #d5d0df;
+  font-weight: 600;
+}
+.heading {
+  justify-content: space-between;
+  padding: 27px 0 23px;
+}
+.heading small {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.9px;
+  color: #716191;
+}
+h1 {
+  font-size: 30px;
+  line-height: 1.35;
+  margin-top: 5px;
+  letter-spacing: -0.8px;
+}
+h1 span {
+  font-size: 15px;
+  border-left: 1px solid #d1cdd8;
+  font-weight: 500;
+  padding-left: 13px;
+  margin-left: 14px;
+  vertical-align: 5px;
+  color: #74717d;
+}
+.branch {
+  gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  padding: 0 7px 0 13px;
+}
+.branch select {
+  border: none;
+  padding-left: 1px;
+  max-width: 175px;
+}
+.primary,
+.primary:hover:not(:disabled) {
+  color: #fff;
+  background: var(--purple);
+  border-color: var(--purple);
+}
+.primary:hover:not(:disabled) {
+  background: #4f349f;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 18px;
+}
+.panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 22px;
+  min-width: 0;
+}
+h2 {
+  font-size: 17px;
+  letter-spacing: -0.3px;
+}
+.flow {
+  padding: 0;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+@media (min-width: 806px) {
+  .flow {
+    contain: size;
+  }
+}
+.flow .head {
+  padding: 18px 20px 15px;
+  border-bottom: 1px solid var(--line);
+}
+#count {
+  background: #f0edf7;
+  color: var(--purple);
+  padding: 1px 8px;
+  font-weight: 700;
+  border-radius: 6px;
+  font-size: 12px;
+}
+#filter {
+  font-size: 12px;
+  max-width: 115px;
+  padding: 6px 8px;
+}
+#events {
+  height: 0;
+  flex: 1 1 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d8d4df transparent;
+}
+.event {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 17px;
+  border: none;
+  border-bottom: 1px solid #efedef;
+  border-radius: 0;
+  position: relative;
+  border-left: 3px solid transparent;
+  line-height: 1.4;
+  min-height: 72px;
+  white-space: nowrap;
+}
+.event:focus-visible {
+  outline-offset: -3px;
+}
+.event[aria-current] {
+  background: #f3efff;
+  border-left-color: #704acb;
+}
+.event code {
+  color: #837c91;
+  font-weight: 500;
+  min-width: 23px;
+  font-size: 12px;
+}
+.event[aria-current] code {
+  color: #673ec0;
+  font-weight: 700;
+}
+.event div {
+  min-width: 0;
+  overflow: hidden;
+  flex: 1;
+}
+.event b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+}
+.event b span {
+  font-weight: 500;
+  margin-left: 4px;
+}
+.event small {
+  font-weight: 400;
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0;
+  margin-top: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mark {
+  height: 10px;
+  width: 10px;
+  border-radius: 50%;
+  background: #c76c50;
+  position: relative;
+  flex-shrink: 0;
+}
+.mark:before,
+.mark:after {
+  position: absolute;
+  width: 1px;
+  background: #dddae1;
+  left: 4px;
+  height: 30px;
+  content: '';
+}
+.mark:before {
+  bottom: 15px;
+}
+.mark:after {
+  top: 15px;
+}
+.event:first-child .mark:before,
+.event:last-child .mark:after {
+  display: none;
+}
+.receive,
+.refund {
+  background: #468771;
+}
+.hold,
+.release {
+  background: #ab89d7;
+}
+.discard {
+  background: #bda259;
+}
+.qty {
+  font-size: 13px;
+  font-weight: 600;
+}
+.orange {
+  color: var(--orange);
+}
+.green {
+  color: var(--green);
+}
+.same {
+  color: #787283;
+}
+.right {
+  min-width: 0;
+}
+.hero {
+  padding: 20px 29px 15px;
+  background: #26243f;
+  color: #fff;
+  border-radius: 15px;
+}
+.hero small {
+  color: #f1f0f7;
+  font-size: 15px;
+  font-weight: 600;
+}
+#version {
+  color: #d8f5a0;
+  font-size: 14px;
+  letter-spacing: 0;
+  background: #383d46;
+  border-radius: 6px;
+  padding: 3px 9px;
+}
+.hero button {
+  font-size: 13px;
+  color: #f1eff9;
+  font-weight: 500;
+  border: 1px solid #ffffff38;
+  padding: 5px 10px;
+  background: transparent;
+}
+.hero button:hover:not(:disabled) {
+  color: white;
+  background: #494568;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 19px 0 16px;
+}
+.metrics > div {
+  padding-left: 18%;
+  border-left: 1px solid #494660;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  color: #c9c7d7;
+  font-size: 13px;
+}
+.metrics > div:first-child {
+  border: none;
+  padding-left: 0;
+}
+.metrics strong {
+  font:
+    600 33px/1.15 'Segoe UI',
+    Arial;
+  color: white;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.metrics > div:nth-child(3) strong {
+  color: #d8f5a0;
+}
+.chartline {
+  font-size: 12px;
+  color: #d4d1df;
+  gap: 16px;
+}
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: #bcafff;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.lime {
+  background: #d8f5a0;
+}
+#caption {
+  color: #c1bdd3;
+}
+.chart {
+  margin: 10px 4px 6px;
+}
+#plot {
+  display: block;
+  width: 100%;
+  height: 124px;
+  overflow: visible;
+  cursor: crosshair;
+}
+.scrub {
+  border-top: 1px solid #47445e;
+  padding-top: 14px;
+  gap: 8px;
+}
+#range {
+  flex: 1;
+  padding: 0;
+  accent-color: #c9b7fc;
+  margin: 0 7px;
+}
+#prev,
+#next {
+  border: none;
+}
+#play {
+  border-radius: 50%;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  background: #c3afff;
+  color: #282143;
+  font-size: 12px;
+}
+.lower {
+  display: grid;
+  grid-template-columns: 1.32fr 1fr;
+  gap: 18px;
+  margin-top: 18px;
+}
+.lower .panel {
+  padding: 19px 21px 16px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: right;
+  margin-top: 13px;
+  font-size: 14px;
+}
+th,
+td {
+  border-bottom: 1px solid #efedf0;
+  padding: 8px 4px;
+  font-variant-numeric: tabular-nums;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+th {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 12px;
+  padding: 6px 4px;
+}
+td b {
+  color: var(--green);
+}
+tbody tr:last-child td {
+  border-bottom: none;
+}
+.book {
+  display: inline-block;
+  margin-right: 9px;
+  vertical-align: -3px;
+  width: 13px;
+  height: 17px;
+  background: var(--book);
+  border-radius: 1px 3px 3px 1px;
+  box-shadow: inset 3px 0 0 #1112;
+}
+.footnote {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 12px;
+}
+#eventid {
+  color: var(--purple);
+  font-size: 12px;
+  border-radius: 5px;
+  background: #f1eff7;
+  padding: 2px 6px;
+}
+#detail {
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+#detail .line {
+  font-size: 16px;
+  gap: 5px;
+}
+#detail p {
+  margin: 9px 0 7px;
+  color: #514b61;
+}
+#detail small {
+  display: block;
+  font-size: 11px;
+}
+.changes {
+  margin-top: 16px;
+  border-radius: 9px;
+  background: #f7f6f9;
+  padding: 9px 13px;
+}
+.changes div {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 1px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.changes b {
+  color: var(--ink);
+}
+footer {
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 18px 0 28px;
+}
+#diffEvents {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 18px;
+}
+#diffEvents h2 {
+  overflow-wrap: anywhere;
+}
+.exclusive {
+  max-height: 400px;
+  overflow: auto;
+  margin: 12px -18px 0;
+}
+.empty {
+  padding: 22px;
+  color: var(--muted);
+  text-align: center;
+}
+.picks {
+  margin-top: 20px;
+  gap: 18px;
+}
+.picks > div {
+  flex: 1;
+  background: #f7f5fa;
+  border-radius: 9px;
+  padding: 16px 19px;
+  min-width: 0;
+}
+.picks label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  white-space: nowrap;
+}
+.picks label:first-child,
+.picks select {
+  min-width: 0;
+  flex: 1;
+}
+.picks input {
+  width: 90px;
+}
+#diffSummary {
+  padding: 16px 0 4px;
+  color: var(--purple);
+  font-weight: 500;
+}
+dialog {
+  color: var(--ink);
+  width: min(94vw, 500px);
+  padding: 25px 27px;
+  max-height: 90vh;
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 15px 60px #1e194633;
+}
+dialog::backdrop {
+  background: #211a3a74;
+}
+dialog h2 {
+  font-size: 20px;
+}
+dialog p {
+  margin: 13px 0;
+  color: var(--muted);
+}
+dialog label {
+  display: grid;
+  gap: 5px;
+  margin-top: 12px;
+  color: #595369;
+  font-size: 13px;
+  min-width: 0;
+}
+dialog input,
+dialog select {
+  width: 100%;
+  font-size: 14px;
+  color: var(--ink);
+}
+.entry {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+.race {
+  border: 1px solid #dedcee;
+  border-radius: 9px;
+  padding: 13px 16px;
+  margin: 15px 0;
+}
+.race p {
+  font-size: 13px;
+  margin: 5px 0 10px;
+}
+.race button {
+  font-size: 13px;
+  padding: 7px 10px;
+}
+.error {
+  color: #9f3b1d;
+}
+#preview {
+  margin: 16px 0;
+  background: #f1edfd;
+  color: #52389b;
+  padding: 11px 16px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+#toast {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  background: #26243f;
+  color: white;
+  box-shadow: 0 4px 16px #17133129;
+  border-radius: 9px;
+  max-width: min(94vw, 600px);
+  overflow-wrap: anywhere;
+}
+pre {
+  background: #25233c;
+  color: #dcf9b4;
+  padding: 18px;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 55vh;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1150px) {
+  .workspace {
+    grid-template-columns: 302px minmax(0, 1fr);
+    gap: 13px;
+  }
+  .lower {
+    gap: 13px;
+  }
+  .lower .panel {
+    padding: 17px 14px;
+  }
+  .event {
+    padding: 14px 12px;
+    gap: 9px;
+  }
+  .hero {
+    padding: 17px 21px;
+  }
+  .top {
+    gap: 16px;
+  }
+  .picks label {
+    gap: 6px;
+  }
+}
+@media (max-width: 1000px) {
+  .workspace {
+    grid-template-columns: 290px minmax(0, 1fr);
+  }
+  .lower {
+    grid-template-columns: 1fr;
+  }
+  .metrics > div {
+    padding-left: 12%;
+  }
+  .metrics strong {
+    font-size: 27px;
+  }
+  .top {
+    gap: 9px;
+  }
+  nav {
+    gap: 3px;
+  }
+  nav button,
+  .utils button {
+    padding: 7px 10px;
+  }
+  .picks {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 805px) {
+  .top {
+    height: auto;
+    flex-wrap: wrap;
+    align-items: center;
+    padding-top: 14px;
+  }
+  nav {
+    order: 4;
+    width: 100%;
+    gap: 8px;
+  }
+  nav button {
+    padding: 8px 9px 12px;
+  }
+  .heading {
+    flex-wrap: wrap;
+    padding: 18px 0;
+  }
+  .workspace {
+    display: flex;
+    flex-direction: column;
+  }
+  .flow {
+    order: 2;
+  }
+  #events {
+    height: 365px;
+    flex: none;
+  }
+  #diffEvents {
+    grid-template-columns: 1fr;
+  }
+  footer {
+    display: block;
+  }
+  footer span {
+    display: block;
+    margin: 8px 0;
+  }
+  .lower {
+    grid-template-columns: 1.2fr 1fr;
+  }
+}
+@media (max-width: 615px) {
+  body {
+    font-size: 13px;
+  }
+  .top {
+    gap: 5px;
+  }
+  .brand {
+    font-size: 20px;
+    gap: 6px;
+  }
+  .brand svg {
+    width: 28px;
+  }
+  .utils button {
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+  h1 {
+    font-size: 26px;
+  }
+  h1 span {
+    font-size: 14px;
+  }
+  .controls {
+    width: 100%;
+    gap: 6px;
+  }
+  .controls button {
+    font-size: 12px;
+    white-space: nowrap;
+    padding: 10px 9px;
+  }
+  .branch {
+    min-width: 0;
+    flex: 1;
+    padding-left: 9px;
+  }
+  .branch select {
+    max-width: none;
+    width: 100%;
+  }
+  .hero {
+    padding: 13px;
+  }
+  .hero small {
+    font-size: 13px;
+  }
+  .hero button {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  .metrics {
+    margin: 16px 0;
+  }
+  .metrics > div {
+    padding-left: 13%;
+    font-size: 12px;
+  }
+  .metrics strong {
+    font-size: 24px;
+  }
+  .chartline {
+    gap: 8px;
+    font-size: 11px;
+  }
+  #plot {
+    height: 96px;
+  }
+  .lower {
+    grid-template-columns: 1fr;
+  }
+  .panel.diff {
+    padding: 15px;
+  }
+  .picks > div {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    padding: 10px;
+  }
+  .picks label {
+    white-space: nowrap;
+  }
+  .picks input {
+    width: 100%;
+    padding: 7px;
+  }
+  .picks select {
+    padding: 7px;
+  }
+  #diffTable {
+    overflow: auto;
+  }
+  #diffTable table {
+    white-space: nowrap;
+  }
+  dialog {
+    padding: 20px;
+  }
+  dialog button {
+    padding: 8px 11px;
+  }
+  #toast {
+    width: 90%;
+  }
+}
+@media (max-width: 365px) {
+  .brand {
+    font-size: 17px;
+  }
+  .utils button {
+    padding: 7px 5px;
+  }
+  .picks > div {
+    grid-template-columns: 1fr;
+  }
+  .branch svg {
+    display: none;
+  }
+}
+</style>
+  </head>
+  <body>
+    <header>
+      <div class="top">
+        <div class="brand">
+          <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+            <rect x="0" y="0" width="36" height="36" rx="10" fill="#6142b4" />
+            <path
+              fill="none"
+              stroke="#fff9f2"
+              stroke-width="2.7"
+              stroke-linecap="round"
+              d="M8 11H21Q29 11 28 18Q28 25 21 25H8 M8 18H21"
+            />
+            <circle cx="8" cy="11" r="2.5" fill="#e8f679" />
+            <circle cx="8" cy="18" r="2.5" fill="#e8f679" />
+            <circle cx="8" cy="25" r="2.5" fill="#e8f679" /></svg
+          >EventLoom
+        </div>
+        <nav>
+          <button id="live" aria-pressed="true">事件回放</button
+          ><button id="compare" aria-pressed="false">分支对比</button
+          ><button id="inspect">查看数据</button>
+        </nav>
+        <div class="push"></div>
+        <div class="utils">
+          <button id="reset">恢复示例</button><button id="load">导入</button
+          ><button id="export">↓ 导出日志</button>
+        </div>
+      </div>
+    </header>
+    <input type="file" id="file" accept=".json,application/json" hidden />
+    <main>
+      <section class="heading">
+        <div>
+          <small>BOOKSTORE　 /　 INVENTORY</small>
+          <h1>溪岸书店<span>库存事件簿</span></h1>
+        </div>
+        <div class="controls">
+          <label class="branch"
+            ><svg
+              width="17"
+              height="18"
+              viewBox="0 0 17 18"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            >
+              <circle cx="4" cy="4" r="2" />
+              <circle cx="4" cy="14" r="2" />
+              <circle cx="13" cy="4" r="2" />
+              <path d="M4 6V12M13 6C13 11 4 8 4 12" /></svg
+            ><select id="branch" aria-label="当前分支"></select
+          ></label>
+          <button id="fork">新建分支</button><button class="primary" id="add">＋ 追加事件</button>
+        </div>
+      </section>
+      <section class="workspace" id="workspace">
+        <aside class="panel flow">
+          <div class="line head">
+            <h2>事件流</h2>
+            <span id="count"></span>
+            <div class="push"></div>
+            <select id="filter" aria-label="按书目筛选事件">
+              <option value="">全部书目</option>
+            </select>
+          </div>
+          <div id="events" aria-label="按事件版本倒序排列"></div>
+        </aside>
+        <div class="right">
+          <section class="hero">
+            <div class="line">
+              <small>库存状态　<span id="version"></span></small>
+              <div class="push"></div>
+              <button id="checkpoint">◇ 保存快照</button>
+            </div>
+            <div class="metrics" id="metrics"></div>
+            <div class="chartline">
+              <span><i class="dot"></i>在库</span><span><i class="dot lime"></i>可售</span>
+              <div class="push"></div>
+              <span id="caption"></span>
+            </div>
+            <div class="chart">
+              <svg
+                id="plot"
+                viewBox="0 0 780 124"
+                preserveAspectRatio="none"
+                aria-label="在库与可售库存随版本变化，点击跳到相应版本"
+                role="img"
+              ></svg>
+            </div>
+            <div class="scrub">
+              <button id="prev" aria-label="上一条">❮</button
+              ><button id="play" aria-label="播放">▶</button
+              ><button id="next" aria-label="下一条">❯</button
+              ><input type="range" id="range" min="0" aria-label="事件版本" /><button id="end">
+                回到最新
+              </button>
+            </div>
+          </section>
+          <div class="lower">
+            <section class="panel stock">
+              <div class="line">
+                <h2>书目明细</h2>
+                <div class="push"></div>
+                <small>单位 · 本</small>
+              </div>
+              <div id="stock"></div>
+              <div class="footnote">可售 = 在库 − 预留　 ·　 已售按退回数量抵扣</div>
+            </section>
+            <section class="panel detail">
+              <div class="line">
+                <h2>事件详情</h2>
+                <div class="push"></div>
+                <code id="eventid"></code>
+              </div>
+              <div id="detail"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section id="comparison" hidden>
+        <div class="panel diff">
+          <div class="line">
+            <h2>比较两个版本</h2>
+            <div class="push"></div>
+            <button id="swap">⇄ 交换</button>
+          </div>
+          <div class="picks">
+            <div>
+              <label>基线 A<select id="a" aria-label="基线分支"></select></label
+              ><label>版本 <input type="number" id="av" min="0" aria-label="基线版本" /></label>
+            </div>
+            <div>
+              <label>候选 B<select id="b" aria-label="候选分支"></select></label
+              ><label>版本 <input type="number" id="bv" min="0" aria-label="候选版本" /></label>
+            </div>
+          </div>
+          <div id="diffSummary"></div>
+          <div id="diffTable"></div>
+        </div>
+        <div id="diffEvents"></div>
+      </section>
+      <footer><span id="origin"></span><span>仅保留在本页，请导出日志保存。　← → 切换版本</span></footer>
+    </main>
+    <dialog id="forkDlg">
+      <h2>从当前版本创建分支</h2>
+      <p id="forkHint"></p>
+      <label>分支名称<input id="branchName" maxlength="24" placeholder="例如，周末特展" /></label>
+      <p class="error" role="alert" id="forkError"></p>
+      <div class="line">
+        <div class="push"></div>
+        <button class="close">取消</button><button id="make" class="primary">创建并切换</button>
+      </div>
+    </dialog>
+    <dialog id="addDlg">
+      <div class="line">
+        <h2>追加库存事件</h2>
+        <div class="push"></div>
+        <button class="close">关闭</button>
+      </div>
+      <p id="baseText"></p>
+      <div class="entry">
+        <label>书目<select id="sku"></select></label><label>事件类型<select id="action"></select></label
+        ><label>数量<input type="number" min="1" max="100000" value="1" id="qty" /></label
+        ><label>操作人<input id="actor" maxlength="28" value="店员 A" /></label>
+      </div>
+      <label>备注<input id="note" maxlength="100" placeholder="可选" /></label>
+      <div id="preview"></div>
+      <div class="race">
+        <b>模拟并发写入</b>
+        <p>另一位店员先为此书登记 1 本到货。本草稿仍基于原版本。提交时会触发版本冲突。</p>
+        <button id="race">让店员 B 先写入</button>
+      </div>
+      <p class="error" role="alert" id="conflict"></p>
+      <div class="line">
+        <button id="refresh" hidden>读取最新版本</button>
+        <div class="push"></div>
+        <button id="commit" class="primary">提交事件</button>
+      </div>
+    </dialog>
+    <dialog id="inspectDlg">
+      <div class="line">
+        <h2>版本数据</h2>
+        <div class="push"></div>
+        <button class="close">关闭</button>
+      </div>
+      <pre id="json"></pre>
+      <button id="viewExport">下载状态 JSON</button>
+      <p>只含当前版本和对应事件。要继续编辑，请使用顶部的「导出日志」。</p>
+    </dialog>
+    <dialog id="confirmDlg">
+      <h2 id="confirmTitle"></h2>
+      <p id="confirmText"></p>
+      <div class="line">
+        <button id="backup">先导出当前日志</button>
+        <div class="push"></div>
+        <button class="close">取消</button><button id="replace" class="primary">载入</button>
+      </div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script>"use strict";(()=>{var $=[{code:"SEA",title:"海风来信",ink:"#39745f"},{code:"INK",title:"旧城照相馆",ink:"#bb6548"},{code:"HILL",title:"无声的山",ink:"#5a61a1"},{code:"DAY",title:"一日三餐",ink:"#bd8a33"}],A={receive:"到货",hold:"预留",release:"解锁",collect:"取书",sell:"售出",refund:"退回",discard:"报损"},Ce=5e3,ee=24,He=200,te="b0",O=Object.freeze({onHand:0,held:0,sold:0,lost:0}),V=Object.freeze({SEA:O,INK:O,HILL:O,DAY:O}),g=e=>e.onHand-e.held;function J(e){return Object.values(e).reduce((t,n)=>({onHand:t.onHand+n.onHand,held:t.held+n.held,sold:t.sold+n.sold,lost:t.lost+n.lost}),O)}var D=e=>$.find(t=>t.code===e);function d(e,t){if(!e)throw Error(t)}function U(e,t){d(Number.isInteger(e)&&e>=0&&e<=t,"版本超出范围，请填写 0 至 "+t+" 的整数")}function Y(e,t){return typeof e=="string"&&e.length<=t&&!/[\u0000-\u001f\u007f]/.test(e)}function ne(e){d(e&&typeof e=="object"&&!Array.isArray(e),"事件格式错误");let{code:t,kind:n,units:o,note:i,actor:s,when:a}=e;return d($.some(l=>l.code===t),"书目编号不存在"),d(typeof n=="string"&&Object.hasOwn(A,n),"未知事件类型"),d(Number.isInteger(o)&&o>0&&o<=1e5,"数量应为 1 到 100000 的整数"),d(Y(s,28)&&s.trim(),"请填写操作人，最多 28 个字符"),d(Y(i,100),"备注最多 100 个字符，不支持换行"),d(typeof a=="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(a)&&Number.isFinite(Date.parse(a))&&new Date(a).toISOString()===a,"需要标准 UTC 时间"),{code:t,kind:n,units:o,actor:s,note:i,when:a}}function F(e,t){let n={...e[t.code]},o=t.units;switch(t.kind){case"receive":n.onHand+=o;break;case"hold":n.held+=o;break;case"release":n.held-=o;break;case"collect":n.held-=o,n.onHand-=o,n.sold+=o;break;case"sell":n.onHand-=o,n.sold+=o;break;case"refund":n.sold-=o,n.onHand+=o;break;case"discard":n.onHand-=o,n.lost+=o;break}return d(n.held>=0,"预留不足，无法解锁或取书"),d(n.sold>=0,"退回数量超过已售数量"),d(g(n)>=0,"可售库存不足，已预留的书不能再次售出或报损"),Object.freeze({...e,[t.code]:Object.freeze(n)})}var oe=(e,t)=>F(e,ne(t)),j=class extends Error{actual;expected;constructor(t,n){super("版本冲突。草稿基于 v"+t+"，当前已到 v"+n+"。本次提交未写入。"),this.name="Conflict",this.actual=n,this.expected=t}},T=class e{#t=new Map;#o=0;#r=0;constructor(){this.#t.set(te,{id:te,name:"主线",base:null,events:[],snapshots:[]})}#e(t){let n=this.#t.get(t);return d(n,"找不到分支 "+t),n}get count(){return this.#o}info(t){let{name:n,base:o,events:i}=this.#e(t);return{id:t,name:n,base:o,head:i.length}}all(){return[...this.#t.keys()].map(t=>this.info(t))}history(t){return this.#e(t).events.slice()}points(t){return this.#e(t).snapshots.slice()}fork(t,n){let o=this.#e(t.branch);U(t.version,o.events.length),d(this.#t.size<ee,"分支数量已达上限"),d(Y(n,24)&&n.trim(),"请输入 1 至 24 字符的分支名称"),d(!this.all().some(a=>a.name===n.trim()),"已存在同名分支");let i="b"+this.#t.size,s=Object.freeze({branch:t.branch,version:t.version});return this.#t.set(i,{id:i,name:n.trim(),base:s,events:o.events.slice(0,t.version),snapshots:[]}),i}#s(t,n){let o=this.#e(t),i=o.base?this.#s(o.base.branch,Math.min(o.base.version,n)):{version:0,state:V};for(let s of o.snapshots)s.version<=n&&s.version>i.version&&(i=s);return i}replay(t,n=!0){let o=this.#e(t.branch);U(t.version,o.events.length);let i=n?this.#s(t.branch,t.version):{version:0,state:V},s=i.state;for(let a=i.version;a<t.version;a++)s=F(s,o.events[a]);return{state:s,checkpoint:i.version,folded:t.version-i.version}}append(t,n){let o=this.#e(t.branch),i=t.version;if(o.events.length!==i)throw new j(i,o.events.length);d(this.count<Ce,"事件总数已达上限");let s=ne(n),a=o.events.at(-1),l=a?this.#n.get(a):V,u=F(l,s),m=Object.freeze({...s,id:o.id+"/"+(i+1),version:i+1});return this.#n.set(m,u),o.events.push(m),this.#o++,m}#n=new WeakMap;trace(t){return[V,...this.#e(t).events.map(n=>this.#n.get(n))]}checkpoint(t){let n=this.#e(t.branch);U(t.version,n.events.length),d(t.version>0,"初始状态无需创建快照"),d(!n.snapshots.some(i=>i.version===t.version),"该版本已有快照"),d(this.#r<He,"快照数量已达上限");let o=Object.freeze({version:t.version,state:this.replay(t,!1).state});return n.snapshots.push(o),this.#r++,o}compare(t,n){let o=this.replay(t).state,i=this.replay(n).state,s=this.#e(t.branch).events,a=this.#e(n.branch).events,l=0;for(;l<Math.min(t.version,n.version)&&s[l].id===a[l].id;)l++;let u=$.map(({code:m})=>{let b=o[m],w=i[m];return{code:m,prev:b,next:w,delta:{onHand:w.onHand-b.onHand,held:w.held-b.held,available:g(w)-g(b),sold:w.sold-b.sold,lost:w.lost-b.lost}}});return{a:t,b:n,common:l,changes:u,leftOnly:s.slice(l,t.version),rightOnly:a.slice(l,n.version)}}export(){return{format:"eventloom/v1",streams:[...this.#t.values()].map(({id:t,name:n,base:o,events:i,snapshots:s})=>({id:t,name:n,base:o,events:i.slice(o?.version??0),snapshots:s.slice()}))}}static parse(t){d(t.length<=8e6,"文件太大");let n=JSON.parse(t);d(n?.format==="eventloom/v1"&&Array.isArray(n.streams)&&n.streams.length>=1&&n.streams.length<=ee,"请选择 EventLoom v1 日志文件");let o=new e;for(let[i,s]of n.streams.entries()){d(s&&s.id==="b"+i&&Array.isArray(s.events)&&Array.isArray(s.snapshots),"分支结构或顺序不合法"),i===0?d(s.base===null&&s.name==="主线","缺少主线"):(d(typeof s.base?.branch=="string"&&typeof s.name=="string"&&s.name.trim()===s.name,"缺少分支来源或名称无效"),o.fork(s.base,s.name));for(let a of s.events){let l=o.info(s.id).head,u=o.append({branch:s.id,version:l},a);d(u.version===a.version&&u.id===a.id,"事件编号不连续或分支前缀不一致")}for(let a of s.snapshots){d(a?.state&&typeof a.state=="object","缺少快照状态");let l=o.checkpoint({branch:s.id,version:a.version});for(let{code:u}of $){let m=a.state[u];d(m&&Object.entries(l.state[u]).every(([b,w])=>m[b]===w),"快照 v"+a.version+" 与完整回放不一致")}}}return o}};function G(){let e=new T;function t(n,o){for(let[i,s,a,l,u]of o){let m=e.info(n).head,b=new Date(Date.UTC(2026,5,12,1,m*26)).toISOString();e.append({branch:n,version:m},{code:i,kind:s,units:a,actor:l,note:u,when:b})}}return t("b0",[["SEA","receive",24,"林夏","周末新书到货"],["INK","receive",18,"陈墨","摄影区补货"],["HILL","receive",36,"林夏","自然主题书架"],["DAY","receive",16,"陈墨","生活方式专区"],["SEA","hold",7,"线上商店","读书会预留"],["INK","sell",5,"收银台","门店零售"],["HILL","hold",12,"线上商店","团体订单"],["DAY","sell",8,"收银台","周末市集"],["SEA","collect",5,"陈墨","读书会取书"],["HILL","release",4,"线上商店","部分订单取消"],["INK","discard",2,"林夏","运输压损"],["HILL","collect",8,"陈墨","团体取书"],["DAY","receive",18,"林夏","市集后补货"],["SEA","sell",6,"收银台","签售活动售出"]]),e.checkpoint({branch:"b0",version:5}),e.checkpoint({branch:"b0",version:10}),t(e.fork({branch:"b0",version:8},"周末特展"),[["INK","receive",15,"林夏","摄影师分享会补货"],["INK","hold",10,"线上商店","预约签售"],["HILL","collect",12,"陈墨","团体取书"],["SEA","release",7,"线上商店","活动延期，取消预留"],["INK","collect",10,"陈墨","线上取货"],["INK","refund",2,"收银台","顾客退回"]]),e}var r=e=>document.getElementById(e),K=e=>String(e).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;"),re=e=>e>0?"+"+e:e<0?"−"+Math.abs(e):"0",se=e=>e>0?"green":e<0?"orange":"same",ie=e=>e.when.slice(11,16);function ae(e){let t={hold:-1,release:1,sell:-1,collect:-1,refund:1,discard:-1,receive:1}[e.kind]*e.units;return`<span class="qty ${se(t)}">${e.kind==="hold"||e.kind==="release"?"锁定 "+(e.kind==="hold"?"+":"−")+e.units:re(t)}</span>`}function ce(e){return`<code>v${e.version}</code><span class="mark ${e.kind}"></span><div><b>${A[e.kind]} <span>${D(e.code).title}</span></b><small>${ie(e)} UTC　·　${K(e.actor)}</small></div>${ae(e)}`}function le(e,t){return e.filter(n=>!t||n.code===t).toReversed().map(n=>`<button data-version="${n.version}" class="event">${ce(n)}</button>`).join("")||'<p class="empty">当前没有匹配的事件。</p>'}function de(e,t){let o=e.map(J),i=Math.max(1,...o.map(k=>k.onHand)),s=e.length-1,a=k=>780*k/(s||1),l=k=>114-100*k/i,u=k=>o.map((S,Q)=>`${Q?"H"+a(Q)+"V":"M0 "}${l(k(S))}`).join(" "),m=u(k=>k.onHand),b=u(g),w=o.map((k,S)=>S!==t&&S%Math.ceil(o.length/28)!==0?"":`<circle cx="${a(S)}" cy="${l(g(k))}" r="${S===t?5:2.7}" fill="#d8f5a0" stroke="#242441" stroke-width="1.5"/>`).join("");r("plot").innerHTML=`<defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#9687ea" stop-opacity=".26"/><stop offset="100%" stop-color="#8777de" stop-opacity=".02"/></linearGradient></defs>
+ <path d="M0 14H780 M0 64H780 M0 114H780" stroke="#5e5b75" stroke-dasharray="3 6" fill="none"/>
+ <path d="${m} V114H0Z" fill="url(#wash)"/><path d="${m}" stroke="#bcafff" stroke-width="2.2" fill="none"/>
+ <path d="${b}" stroke="#d8f5a0" stroke-width="2.4" fill="none"/>
+ <path d="M${a(t)} 0V118" stroke="#fff" stroke-dasharray="4 4"/>${w}
+ <rect x="${a(t)+2}" y="0" width="${Math.max(0,780-a(t)-2)}" height="118" fill="#222237" opacity=".6"/>`}function he(e){let t=J(e);return[["在库",t.onHand],["预留",t.held],["可售",g(t)],["已售",t.sold],["报损",t.lost]].map(([n,o])=>`<div><span>${n}</span><strong>${o}</strong></div>`).join("")}function pe(e){return`<span class="book" style="--book:${e.ink}"></span>${e.title}`}function fe(e){return`<table><thead><tr><th>书名</th><th>在库</th><th>预留</th><th>可售</th></tr></thead><tbody>${$.map(t=>{let n=e[t.code];return`<tr><td>${pe(t)}</td><td>${n.onHand}</td><td>${n.held}</td><td><b>${g(n)}</b></td></tr>`}).join("")}</tbody></table>`}function ue(e,t,n){if(!e)return'<p class="empty">v0 是空库存状态。选择下一条事件即可查看变化。</p>';let o=t[e.code],i=n[e.code];return`<div class="line"><b>${A[e.kind]} · ${D(e.code).title}</b><div class="push"></div>${ae(e)}</div>
+ <p>${K(e.note||"无备注")}</p>
+ <small>${K(e.actor)}　·　${e.when.slice(0,10)}　${ie(e)} UTC</small>
+ <div class="changes">${[["在库",o.onHand,i.onHand],["预留",o.held,i.held],["可售",g(o),g(i)],["已售",o.sold,i.sold],["报损",o.lost,i.lost]].filter(([,s,a])=>s!==a).map(([s,a,l])=>`<div><span>${s}</span><code>${a} → <b>${l}</b></code></div>`).join("")}</div>`}function me(e,t,n){let o=e.compare(t,n);r("diffSummary").textContent=`共享至 v${o.common}　·　A 独有 ${o.leftOnly.length} 条，B 独有 ${o.rightOnly.length} 条。下表按 B 减 A 计算。`,r("diffTable").innerHTML=`<table><thead><tr><th>书名</th><th>在库</th><th>预留</th><th>可售</th><th>已售</th><th>报损</th></tr></thead><tbody>${o.changes.map(({code:i,delta:s})=>`<tr><td>${pe(D(i))}</td>${[s.onHand,s.held,s.available,s.sold,s.lost].map(a=>`<td class="${se(a)}">${re(a)}</td>`).join("")}</tr>`).join("")}</tbody></table>`,r("diffEvents").innerHTML=[o.leftOnly,o.rightOnly].map((i,s)=>{let a=e.info(s?n.branch:t.branch);return`<section class="panel"><h2>${s?"B":"A"}　${K(a.name)}　·　独有事件</h2><div class="exclusive">${i.map(l=>`<button class="event" data-v="${l.version}" data-branch="${a.id}">${ce(l)}</button>`).join("")||'<p class="empty">没有独有事件。</p>'}</div></section>`}).join("")}var v=e=>r(e),f=e=>r(e),H=e=>r(e),E=e=>r(e),h=G(),p="b0",c=h.info(p).head,C=!1,be=!1,B=0,ve=0,L=()=>({branch:p,version:c}),y=()=>h.info(p).head;function R(e){r("toast").hidden=!1,r("toast").textContent=e,clearTimeout(ve),ve=window.setTimeout(()=>r("toast").hidden=!0,4e3)}function x(){clearInterval(B),B=0,r("play").textContent="▶",r("play").setAttribute("aria-label","播放")}function q(){let{state:e,checkpoint:t,folded:n}=h.replay(L()),o=h.trace(p),i=h.history(p)[c-1],s=y();r("version").textContent="v"+c+" / "+s,r("metrics").innerHTML=he(e),r("caption").textContent=`${t?"快照 v"+t:"初始状态"}　+　回放 ${n} 条`,H("checkpoint").disabled=!c||t===c,r("checkpoint").textContent=t===c&&c?"✓ 已有快照":"◇ 保存快照",de(o,c),r("stock").innerHTML=fe(e),r("eventid").textContent=i?.id??"v0",r("detail").innerHTML=ue(i,o[Math.max(0,c-1)],e);let a=f("range");a.max=String(s),a.value=String(c),H("prev").disabled=!c,H("next").disabled=H("end").disabled=c===s,H("play").disabled=!s,r("add").textContent=c===s?"＋ 追加事件":"在最新版本追加",r("events").querySelector("[aria-current]")?.removeAttribute("aria-current");let l=r("events").querySelector('[data-version="'+c+'"]');if(l?.setAttribute("aria-current","step"),l){let u=l.getBoundingClientRect(),m=r("events"),b=m.getBoundingClientRect();(u.top<b.top||u.bottom>b.bottom)&&(m.scrollTop+=u.top-b.top-(b.height-u.height)/2)}}function _(){let e=h.info(p);r("events").innerHTML=le(h.history(p),v("filter").value),r("count").textContent=String(e.head),r("origin").textContent=e.base?"分支源于 "+h.info(e.base.branch).name+" v"+e.base.version:"主线　·　顺序按提交版本，时间统一显示为 UTC",q()}function M(e){x(),c=e,q()}function I(e,t=h.info(e).head){x(),p=e,c=t,v("branch").value=e,v("filter").value="",W(!1),_()}function P(){for(let e of["branch","a","b"])v(e).replaceChildren(...h.all().map(n=>new Option(n.name,n.id)));v("branch").value=p}for(let{code:e,title:t}of $)for(let n of["filter","sku"])v(n).add(new Option(t,e));for(let[e,t]of Object.entries(A))v("action").add(new Option(t,e));v("branch").onchange=()=>I(v("branch").value);v("filter").onchange=_;r("events").onclick=e=>{let t=e.target.closest("[data-version]");t&&M(Number(t.dataset.version))};r("next").onclick=()=>M(Math.min(y(),c+1));r("prev").onclick=()=>M(Math.max(0,c-1));r("end").onclick=()=>M(y());f("range").oninput=()=>M(f("range").valueAsNumber);r("plot").onclick=e=>{let t=r("plot").getBoundingClientRect();M(Math.min(y(),Math.max(0,Math.round(y()*(e.clientX-t.left)/t.width))))};r("play").onclick=()=>{if(B){x();return}c===y()&&M(0),B=window.setInterval(()=>{c++,q(),c>=y()&&x()},720),r("play").textContent="Ⅱ",r("play").setAttribute("aria-label","暂停")};document.onkeydown=e=>{be||document.querySelector("dialog[open]")||e.target.matches("input,select")||e.altKey||e.ctrlKey||e.metaKey||(e.key==="ArrowRight"&&r("next").click(),e.key==="ArrowLeft"&&r("prev").click())};r("checkpoint").onclick=()=>{x();try{h.checkpoint(L()),C=!0,q(),R("已保存 v"+c+" 快照，回放将从最近的可用快照开始。")}catch(e){R(e.message)}};r("fork").onclick=()=>{x(),r("forkHint").textContent=`取自「${h.info(p).name}」v${c}。新分支只继承这一版及更早的事件。`,f("branchName").value="",r("forkError").textContent="",E("forkDlg").showModal(),f("branchName").focus()};r("make").onclick=()=>{try{let e=h.fork(L(),f("branchName").value);C=!0,P(),E("forkDlg").close(),I(e),R("已切换到新分支。主线保持原样。")}catch(e){r("forkError").textContent=e.message}};function z(e){let t=v(e).value,n=h.info(t).head,o=f(e+"v");o.max=String(n);let i=Math.max(0,Math.min(n,Math.trunc(o.valueAsNumber||0)));return o.value=String(i),{branch:t,version:i}}function Z(){me(h,z("a"),z("b"))}function ge(e,t){v("a").value=e.branch,v("b").value=t.branch,f("av").value=String(e.version),f("bv").value=String(t.version),Z()}function W(e){be=e,x(),r("workspace").hidden=e,r("comparison").hidden=!e,r("live").setAttribute("aria-pressed",String(!e)),r("compare").setAttribute("aria-pressed",String(e));for(let t of["fork","add","inspect"])r(t).hidden=e;if(document.querySelector(".branch").hidden=e,e){let t=h.all().find(n=>n.id!==p);ge(L(),t?{branch:t.id,version:t.head}:{branch:p,version:0})}}r("live").onclick=()=>W(!1);r("compare").onclick=()=>W(!0);r("swap").onclick=()=>ge(z("b"),z("a"));for(let e of["a","b"])v(e).onchange=()=>{f(e+"v").value=String(h.info(v(e).value).head),Z()},f(e+"v").onchange=Z;r("diffEvents").onclick=e=>{let t=e.target.closest("[data-branch]");t&&(I(t.dataset.branch,Number(t.dataset.v)),window.scrollTo({top:0,behavior:"smooth"}))};var N=L();function X(){return{code:v("sku").value,kind:v("action").value,units:f("qty").valueAsNumber,actor:f("actor").value.trim(),note:f("note").value.trim(),when:new Date().toISOString()}}function ke(){try{let e=X(),t=h.replay(N).state,n=oe(t,e);r("preview").textContent=`草稿预览　·　可售 ${g(t[e.code])} → ${g(n[e.code])} 本`}catch(e){r("preview").textContent=e.message}}function ye(){N={branch:p,version:y()},r("baseText").textContent=`向「${h.info(p).name}」最新版本 v${N.version} 提交。${c===y()?"":"要修改历史，请先从之前版本创建分支。"}`,r("conflict").textContent="",r("refresh").hidden=!0,H("race").disabled=!1,ke()}r("add").onclick=()=>{x(),v("action").value="sell",f("qty").value="1",f("note").value="",v("sku").value=h.history(p)[c-1]?.code??"SEA",ye(),E("addDlg").showModal()};for(let e of["sku","action","qty","actor","note"])r(e).oninput=ke;r("race").onclick=()=>{try{h.append({branch:p,version:y()},{...X(),kind:"receive",actor:"店员 B",units:1,note:"模拟并发补货"}),C=!0,H("race").disabled=!0,c=y(),_(),r("conflict").textContent=`店员 B 已提交 v${c}。试着提交仍基于 v${N.version} 的草稿。`}catch(e){r("conflict").textContent=e.message}};r("commit").onclick=()=>{try{h.append(N,X()),C=!0,E("addDlg").close(),I(p),R("已追加事件 v"+c)}catch(e){r("conflict").textContent=e.message,e instanceof j&&(r("refresh").hidden=!1)}};r("refresh").onclick=ye;var xe=()=>JSON.stringify({point:L(),event:h.history(p)[c-1]??null,...h.replay(L())},null,2);r("inspect").onclick=()=>{x(),r("json").textContent=xe(),E("inspectDlg").showModal()};function we(e,t){let n=URL.createObjectURL(new Blob([t],{type:"application/json"})),o=document.createElement("a");o.href=n,o.download=e,o.click(),setTimeout(()=>URL.revokeObjectURL(n),3e3)}r("viewExport").onclick=()=>we("state-"+p+"-v"+c+".json",xe());function Ee(){we("eventloom-"+h.count+".json",JSON.stringify(h.export(),null,2)),C=!1}r("export").onclick=r("backup").onclick=Ee;function $e(e,t){x(),r("confirmTitle").textContent=t,r("confirmText").textContent=`即将载入 ${e.count} 条事件、${e.all().length} 个分支。当前页面的日志会被替换。${C?"请先导出尚未保存的更改。":""}`,r("replace").onclick=()=>{h=e,C=!1,p="b0",P(),I(p),E("confirmDlg").close(),R("已载入并验证全部事件和快照。")},E("confirmDlg").showModal()}r("reset").onclick=()=>$e(G(),"恢复书店示例");r("load").onclick=()=>{x(),f("file").click()};f("file").onchange=async()=>{let e=f("file").files?.[0];if(f("file").value="",!!e)try{if(e.size>8e6)throw Error("仅支持 8 MB 以内的日志");let t=T.parse(await e.text());$e(t,"导入 "+e.name)}catch(t){R("导入失败，已保留原日志。"+t.message)}};document.querySelectorAll(".close").forEach(e=>e.onclick=()=>e.closest("dialog").close());window.addEventListener("beforeunload",e=>{C&&(e.preventDefault(),e.returnValue=!0)});P();I("b0");})();
+</script>
+  </body>
+</html>

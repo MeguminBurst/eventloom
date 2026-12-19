@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>EventLoom · 事件回放工作台</title>
+    <!--css-->
+  </head>
+  <body>
+    <header>
+      <div class="top">
+        <div class="brand">
+          <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+            <rect x="0" y="0" width="36" height="36" rx="10" fill="#6142b4" />
+            <path
+              fill="none"
+              stroke="#fff9f2"
+              stroke-width="2.7"
+              stroke-linecap="round"
+              d="M8 11H21Q29 11 28 18Q28 25 21 25H8 M8 18H21"
+            />
+            <circle cx="8" cy="11" r="2.5" fill="#e8f679" />
+            <circle cx="8" cy="18" r="2.5" fill="#e8f679" />
+            <circle cx="8" cy="25" r="2.5" fill="#e8f679" /></svg
+          >EventLoom
+        </div>
+        <nav>
+          <button id="live" aria-pressed="true">事件回放</button
+          ><button id="compare" aria-pressed="false">分支对比</button
+          ><button id="inspect">查看数据</button>
+        </nav>
+        <div class="push"></div>
+        <div class="utils">
+          <button id="reset">恢复示例</button><button id="load">导入</button
+          ><button id="export">↓ 导出日志</button>
+        </div>
+      </div>
+    </header>
+    <input type="file" id="file" accept=".json,application/json" hidden />
+    <main>
+      <section class="heading">
+        <div>
+          <small>BOOKSTORE　 /　 INVENTORY</small>
+          <h1>溪岸书店<span>库存事件簿</span></h1>
+        </div>
+        <div class="controls">
+          <label class="branch"
+            ><svg
+              width="17"
+              height="18"
+              viewBox="0 0 17 18"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+            >
+              <circle cx="4" cy="4" r="2" />
+              <circle cx="4" cy="14" r="2" />
+              <circle cx="13" cy="4" r="2" />
+              <path d="M4 6V12M13 6C13 11 4 8 4 12" /></svg
+            ><select id="branch" aria-label="当前分支"></select
+          ></label>
+          <button id="fork">新建分支</button><button class="primary" id="add">＋ 追加事件</button>
+        </div>
+      </section>
+      <section class="workspace" id="workspace">
+        <aside class="panel flow">
+          <div class="line head">
+            <h2>事件流</h2>
+            <span id="count"></span>
+            <div class="push"></div>
+            <select id="filter" aria-label="按书目筛选事件">
+              <option value="">全部书目</option>
+            </select>
+          </div>
+          <div id="events" aria-label="按事件版本倒序排列"></div>
+        </aside>
+        <div class="right">
+          <section class="hero">
+            <div class="line">
+              <small>库存状态　<span id="version"></span></small>
+              <div class="push"></div>
+              <button id="checkpoint">◇ 保存快照</button>
+            </div>
+            <div class="metrics" id="metrics"></div>
+            <div class="chartline">
+              <span><i class="dot"></i>在库</span><span><i class="dot lime"></i>可售</span>
+              <div class="push"></div>
+              <span id="caption"></span>
+            </div>
+            <div class="chart">
+              <svg
+                id="plot"
+                viewBox="0 0 780 124"
+                preserveAspectRatio="none"
+                aria-label="在库与可售库存随版本变化，点击跳到相应版本"
+                role="img"
+              ></svg>
+            </div>
+            <div class="scrub">
+              <button id="prev" aria-label="上一条">❮</button
+              ><button id="play" aria-label="播放">▶</button
+              ><button id="next" aria-label="下一条">❯</button
+              ><input type="range" id="range" min="0" aria-label="事件版本" /><button id="end">
+                回到最新
+              </button>
+            </div>
+          </section>
+          <div class="lower">
+            <section class="panel stock">
+              <div class="line">
+                <h2>书目明细</h2>
+                <div class="push"></div>
+                <small>单位 · 本</small>
+              </div>
+              <div id="stock"></div>
+              <div class="footnote">可售 = 在库 − 预留　 ·　 已售按退回数量抵扣</div>
+            </section>
+            <section class="panel detail">
+              <div class="line">
+                <h2>事件详情</h2>
+                <div class="push"></div>
+                <code id="eventid"></code>
+              </div>
+              <div id="detail"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section id="comparison" hidden>
+        <div class="panel diff">
+          <div class="line">
+            <h2>比较两个版本</h2>
+            <div class="push"></div>
+            <button id="swap">⇄ 交换</button>
+          </div>
+          <div class="picks">
+            <div>
+              <label>基线 A<select id="a" aria-label="基线分支"></select></label
+              ><label>版本 <input type="number" id="av" min="0" aria-label="基线版本" /></label>
+            </div>
+            <div>
+              <label>候选 B<select id="b" aria-label="候选分支"></select></label
+              ><label>版本 <input type="number" id="bv" min="0" aria-label="候选版本" /></label>
+            </div>
+          </div>
+          <div id="diffSummary"></div>
+          <div id="diffTable"></div>
+        </div>
+        <div id="diffEvents"></div>
+      </section>
+      <footer><span id="origin"></span><span>仅保留在本页，请导出日志保存。　← → 切换版本</span></footer>
+    </main>
+    <dialog id="forkDlg">
+      <h2>从当前版本创建分支</h2>
+      <p id="forkHint"></p>
+      <label>分支名称<input id="branchName" maxlength="24" placeholder="例如，周末特展" /></label>
+      <p class="error" role="alert" id="forkError"></p>
+      <div class="line">
+        <div class="push"></div>
+        <button class="close">取消</button><button id="make" class="primary">创建并切换</button>
+      </div>
+    </dialog>
+    <dialog id="addDlg">
+      <div class="line">
+        <h2>追加库存事件</h2>
+        <div class="push"></div>
+        <button class="close">关闭</button>
+      </div>
+      <p id="baseText"></p>
+      <div class="entry">
+        <label>书目<select id="sku"></select></label><label>事件类型<select id="action"></select></label
+        ><label>数量<input type="number" min="1" max="100000" value="1" id="qty" /></label
+        ><label>操作人<input id="actor" maxlength="28" value="店员 A" /></label>
+      </div>
+      <label>备注<input id="note" maxlength="100" placeholder="可选" /></label>
+      <div id="preview"></div>
+      <div class="race">
+        <b>模拟并发写入</b>
+        <p>另一位店员先为此书登记 1 本到货。本草稿仍基于原版本。提交时会触发版本冲突。</p>
+        <button id="race">让店员 B 先写入</button>
+      </div>
+      <p class="error" role="alert" id="conflict"></p>
+      <div class="line">
+        <button id="refresh" hidden>读取最新版本</button>
+        <div class="push"></div>
+        <button id="commit" class="primary">提交事件</button>
+      </div>
+    </dialog>
+    <dialog id="inspectDlg">
+      <div class="line">
+        <h2>版本数据</h2>
+        <div class="push"></div>
+        <button class="close">关闭</button>
+      </div>
+      <pre id="json"></pre>
+      <button id="viewExport">下载状态 JSON</button>
+      <p>只含当前版本和对应事件。要继续编辑，请使用顶部的「导出日志」。</p>
+    </dialog>
+    <dialog id="confirmDlg">
+      <h2 id="confirmTitle"></h2>
+      <p id="confirmText"></p>
+      <div class="line">
+        <button id="backup">先导出当前日志</button>
+        <div class="push"></div>
+        <button class="close">取消</button><button id="replace" class="primary">载入</button>
+      </div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <!--app-->
+  </body>
+</html>

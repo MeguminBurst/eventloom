@@ -1,0 +1,283 @@
+{
+  "format": "eventloom/v1",
+  "streams": [
+    {
+      "id": "b0",
+      "name": "主线",
+      "base": null,
+      "events": [
+        {
+          "code": "SEA",
+          "kind": "receive",
+          "units": 24,
+          "actor": "林夏",
+          "note": "周末新书到货",
+          "when": "2026-06-12T01:00:00.000Z",
+          "id": "b0/1",
+          "version": 1
+        },
+        {
+          "code": "INK",
+          "kind": "receive",
+          "units": 18,
+          "actor": "陈墨",
+          "note": "摄影区补货",
+          "when": "2026-06-12T01:26:00.000Z",
+          "id": "b0/2",
+          "version": 2
+        },
+        {
+          "code": "HILL",
+          "kind": "receive",
+          "units": 36,
+          "actor": "林夏",
+          "note": "自然主题书架",
+          "when": "2026-06-12T01:52:00.000Z",
+          "id": "b0/3",
+          "version": 3
+        },
+        {
+          "code": "DAY",
+          "kind": "receive",
+          "units": 16,
+          "actor": "陈墨",
+          "note": "生活方式专区",
+          "when": "2026-06-12T02:18:00.000Z",
+          "id": "b0/4",
+          "version": 4
+        },
+        {
+          "code": "SEA",
+          "kind": "hold",
+          "units": 7,
+          "actor": "线上商店",
+          "note": "读书会预留",
+          "when": "2026-06-12T02:44:00.000Z",
+          "id": "b0/5",
+          "version": 5
+        },
+        {
+          "code": "INK",
+          "kind": "sell",
+          "units": 5,
+          "actor": "收银台",
+          "note": "门店零售",
+          "when": "2026-06-12T03:10:00.000Z",
+          "id": "b0/6",
+          "version": 6
+        },
+        {
+          "code": "HILL",
+          "kind": "hold",
+          "units": 12,
+          "actor": "线上商店",
+          "note": "团体订单",
+          "when": "2026-06-12T03:36:00.000Z",
+          "id": "b0/7",
+          "version": 7
+        },
+        {
+          "code": "DAY",
+          "kind": "sell",
+          "units": 8,
+          "actor": "收银台",
+          "note": "周末市集",
+          "when": "2026-06-12T04:02:00.000Z",
+          "id": "b0/8",
+          "version": 8
+        },
+        {
+          "code": "SEA",
+          "kind": "collect",
+          "units": 5,
+          "actor": "陈墨",
+          "note": "读书会取书",
+          "when": "2026-06-12T04:28:00.000Z",
+          "id": "b0/9",
+          "version": 9
+        },
+        {
+          "code": "HILL",
+          "kind": "release",
+          "units": 4,
+          "actor": "线上商店",
+          "note": "部分订单取消",
+          "when": "2026-06-12T04:54:00.000Z",
+          "id": "b0/10",
+          "version": 10
+        },
+        {
+          "code": "INK",
+          "kind": "discard",
+          "units": 2,
+          "actor": "林夏",
+          "note": "运输压损",
+          "when": "2026-06-12T05:20:00.000Z",
+          "id": "b0/11",
+          "version": 11
+        },
+        {
+          "code": "HILL",
+          "kind": "collect",
+          "units": 8,
+          "actor": "陈墨",
+          "note": "团体取书",
+          "when": "2026-06-12T05:46:00.000Z",
+          "id": "b0/12",
+          "version": 12
+        },
+        {
+          "code": "DAY",
+          "kind": "receive",
+          "units": 18,
+          "actor": "林夏",
+          "note": "市集后补货",
+          "when": "2026-06-12T06:12:00.000Z",
+          "id": "b0/13",
+          "version": 13
+        },
+        {
+          "code": "SEA",
+          "kind": "sell",
+          "units": 6,
+          "actor": "收银台",
+          "note": "签售活动售出",
+          "when": "2026-06-12T06:38:00.000Z",
+          "id": "b0/14",
+          "version": 14
+        }
+      ],
+      "snapshots": [
+        {
+          "version": 5,
+          "state": {
+            "SEA": {
+              "onHand": 24,
+              "held": 7,
+              "sold": 0,
+              "lost": 0
+            },
+            "INK": {
+              "onHand": 18,
+              "held": 0,
+              "sold": 0,
+              "lost": 0
+            },
+            "HILL": {
+              "onHand": 36,
+              "held": 0,
+              "sold": 0,
+              "lost": 0
+            },
+            "DAY": {
+              "onHand": 16,
+              "held": 0,
+              "sold": 0,
+              "lost": 0
+            }
+          }
+        },
+        {
+          "version": 10,
+          "state": {
+            "SEA": {
+              "onHand": 19,
+              "held": 2,
+              "sold": 5,
+              "lost": 0
+            },
+            "INK": {
+              "onHand": 13,
+              "held": 0,
+              "sold": 5,
+              "lost": 0
+            },
+            "HILL": {
+              "onHand": 36,
+              "held": 8,
+              "sold": 0,
+              "lost": 0
+            },
+            "DAY": {
+              "onHand": 8,
+              "held": 0,
+              "sold": 8,
+              "lost": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "b1",
+      "name": "周末特展",
+      "base": {
+        "branch": "b0",
+        "version": 8
+      },
+      "events": [
+        {
+          "code": "INK",
+          "kind": "receive",
+          "units": 15,
+          "actor": "林夏",
+          "note": "摄影师分享会补货",
+          "when": "2026-06-12T04:28:00.000Z",
+          "id": "b1/9",
+          "version": 9
+        },
+        {
+          "code": "INK",
+          "kind": "hold",
+          "units": 10,
+          "actor": "线上商店",
+          "note": "预约签售",
+          "when": "2026-06-12T04:54:00.000Z",
+          "id": "b1/10",
+          "version": 10
+        },
+        {
+          "code": "HILL",
+          "kind": "collect",
+          "units": 12,
+          "actor": "陈墨",
+          "note": "团体取书",
+          "when": "2026-06-12T05:20:00.000Z",
+          "id": "b1/11",
+          "version": 11
+        },
+        {
+          "code": "SEA",
+          "kind": "release",
+          "units": 7,
+          "actor": "线上商店",
+          "note": "活动延期，取消预留",
+          "when": "2026-06-12T05:46:00.000Z",
+          "id": "b1/12",
+          "version": 12
+        },
+        {
+          "code": "INK",
+          "kind": "collect",
+          "units": 10,
+          "actor": "陈墨",
+          "note": "线上取货",
+          "when": "2026-06-12T06:12:00.000Z",
+          "id": "b1/13",
+          "version": 13
+        },
+        {
+          "code": "INK",
+          "kind": "refund",
+          "units": 2,
+          "actor": "收银台",
+          "note": "顾客退回",
+          "when": "2026-06-12T06:38:00.000Z",
+          "id": "b1/14",
+          "version": 14
+        }
+      ],
+      "snapshots": []
+    }
+  ]
+}
